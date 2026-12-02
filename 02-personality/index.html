@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#24113f">
-  <title>你的隐藏人格是？｜一分钟人格测试</title>
+  <title>你的隐藏人格是？｜10 道题人格测试</title>
   <style>
     :root {
       color-scheme: dark;
@@ -471,7 +471,7 @@
     }
 
     .progress-fill {
-      width: 20%;
+      width: 10%;
       height: 100%;
       border-radius: inherit;
       background: linear-gradient(90deg, #d8b4ff, #ffb4d7, #ffe7a8);
@@ -974,6 +974,18 @@
       text-shadow: 0 4px 18px rgba(36, 14, 48, .14);
     }
 
+    .result-tagline {
+      position: relative;
+      z-index: 1;
+      margin: 7px 0 0;
+      color: var(--card-muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .4px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
     .result-tags {
       position: relative;
       z-index: 1;
@@ -1025,6 +1037,41 @@
       letter-spacing: .25px;
       line-height: 1.85;
       text-align: justify;
+    }
+
+    .result-highlights {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 8px;
+      margin-top: 13px;
+    }
+
+    .highlight-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .highlight-key {
+      flex: 0 0 auto;
+      padding: 2px 7px;
+      border: 1px solid rgba(255, 255, 255, .22);
+      border-radius: 6px;
+      background: var(--card-glass);
+      color: var(--card-ink);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .3px;
+      line-height: 1.55;
+    }
+
+    .highlight-text {
+      flex: 1;
+      color: var(--card-muted);
+      font-size: 10.5px;
+      letter-spacing: .2px;
+      line-height: 1.7;
     }
 
     .palette-block {
@@ -1127,6 +1174,39 @@
     .save-card-button svg {
       width: 19px;
       height: 19px;
+    }
+
+    .share-button {
+      display: flex;
+      width: 100%;
+      height: 47px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+      border: 1px solid rgba(255, 255, 255, .3);
+      border-radius: 15px;
+      background: rgba(255, 255, 255, .08);
+      color: rgba(255, 255, 255, .9);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .8px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .share-button:hover {
+      background: rgba(255, 255, 255, .14);
+    }
+
+    .share-button:active {
+      transform: scale(.98);
+    }
+
+    .share-button svg {
+      width: 17px;
+      height: 17px;
     }
 
     .restart-button {
@@ -1585,7 +1665,7 @@
       </header>
 
       <div class="cover-content">
-        <div class="cover-kicker">1 MIN PERSONALITY TEST</div>
+        <div class="cover-kicker">10 QUESTIONS PERSONALITY TEST</div>
         <div class="soul-visual" aria-hidden="true">
           <div class="orbit"></div>
           <div class="soul-orb"><span class="orb-question">?</span></div>
@@ -1595,7 +1675,7 @@
         </div>
         <p class="cover-overline">在直觉里，遇见另一个自己</p>
         <h1 class="cover-title" id="coverTitle">你的隐藏<br><span>人格是？</span></h1>
-        <p class="cover-subtitle">5 道选择题 · 解锁你的灵魂主色</p>
+        <p class="cover-subtitle">10 道选择题 · 解锁你的灵魂主色</p>
       </div>
 
       <div class="cover-actions">
@@ -1613,9 +1693,9 @@
     <section class="screen quiz-screen" id="quizScreen" aria-label="人格测试题目" hidden>
       <header class="quiz-header">
         <div class="mini-brand"><img class="brand-star" src="img/mascot.png" alt=""> SOUL SCAN</div>
-        <div class="step-count" id="stepCount">01 <span>/ 05</span></div>
+        <div class="step-count" id="stepCount">01 <span>/ 10</span></div>
       </header>
-      <div class="progress-track" id="progressTrack" role="progressbar" aria-label="答题进度" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1">
+      <div class="progress-track" id="progressTrack" role="progressbar" aria-label="答题进度" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1">
         <div class="progress-fill" id="progressFill"></div>
       </div>
       <div class="question-stage" id="questionStage" aria-live="polite"></div>
@@ -1652,16 +1732,18 @@
       </div>
 
       <article class="result-card" id="resultCard">
-        <div class="card-topline"><span>ONE MINUTE TEST</span><span id="resultNumber">NO.01 / 06</span></div>
+        <div class="card-topline"><span>10 QUESTIONS TEST</span><span id="resultNumber">NO.01 / 10</span></div>
         <div class="result-emoji-wrap">
           <span class="result-emoji" id="resultEmoji">🔥</span>
           <span class="emoji-sticker">隐藏人格</span>
         </div>
         <p class="result-label">YOUR HIDDEN PERSONALITY</p>
         <h1 class="result-name" id="resultName">烈火行动派</h1>
+        <p class="result-tagline" id="resultTagline"></p>
         <div class="result-tags" id="resultTags"></div>
         <div class="result-divider"><span>✦</span></div>
         <p class="result-description" id="resultDescription"></p>
+        <div class="result-highlights" id="resultHighlights"></div>
         <div class="palette-block">
           <div class="palette-heading"><span>你的灵魂配色</span><small>SOUL PALETTE</small></div>
           <div class="result-palette" id="resultPalette"></div>
@@ -1676,8 +1758,14 @@
           </svg>
           保存人格卡片
         </button>
+        <button class="share-button" id="shareButton" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M8.7 13.3 15.3 17M15.3 7 8.7 10.7M18 8.6a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2ZM6 14.6a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2ZM18 20.6a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          分享给好友
+        </button>
         <button class="restart-button" id="restartButton" type="button">再测一次 <span>↻</span></button>
-        <p class="result-hint">保存你的人格卡片，看看朋友是不是同一种人格</p>
+        <p class="result-hint">保存你的人格卡片，或分享给朋友一起来测</p>
       </div>
     </section>
   </main>
@@ -1703,8 +1791,12 @@
           number: '01',
           emoji: '🔥',
           name: '烈火行动派',
-          tags: ['热情', '冲动', '领导力强'],
-          description: '你的心里住着一束不肯等待的火。想到就去做、遇到热爱就全力以赴，你总能把周围人的情绪一起点燃。偶尔冲动，也正是你最真实、最有生命力的证明。',
+          tagline: '想到就去做，热血开场王',
+          tags: ['热情', '行动力强', '有感染力'],
+          description: '你心里住着一束不肯等待的火。想到就去做，遇到热爱就全力以赴，还能把身边人的情绪一起点燃。那份说走就走的勇气，是你身上最动人的生命力。',
+          strengths: '敢开始，也能带动全场',
+          advice: '出发前留半分钟，听听内心',
+          bond: '有话直说，他会立刻回应你',
           colors: ['#FF4757', '#FF7A45', '#FFC069'],
           gradientColors: ['#F43F5E', '#FF6547', '#FF9A46', '#FFC069'],
           ink: '#FFFFFF',
@@ -1714,8 +1806,12 @@
           number: '02',
           emoji: '🌊',
           name: '深海思考者',
+          tagline: '安静观察，一语中的',
           tags: ['理性', '深沉', '洞察力强'],
-          description: '你习惯在喧嚣之外保留一片安静的海。善于观察，也愿意看见事情更深的一层；不急着表达，却总能一语中的。你的冷静不是疏离，而是一种清醒而可靠的力量。',
+          description: '你习惯在喧嚣之外保留一片安静的海。善于观察，也愿意看见事情更深的一层，不急着表达，却常常一语中的。这份清醒，是让人特别安心的力量。',
+          strengths: '看得深，也说得准',
+          advice: '让心里的好想法多被听见',
+          bond: '给他一点思考时间，答案会很惊喜',
           colors: ['#355CDE', '#6C4AB6', '#A88BFF'],
           gradientColors: ['#254DAF', '#4257C7', '#6C4AB6', '#9A72DB'],
           ink: '#FFFFFF',
@@ -1725,8 +1821,12 @@
           number: '03',
           emoji: '🌸',
           name: '治愈系暖宝',
-          tags: ['温柔', '体贴', '同理心强'],
-          description: '你有一种让人卸下防备的魔力。一个拥抱、一句“我懂”，就能接住别人的疲惫。温柔不是软弱，而是你选择与这个世界相处的方式，也让你成为许多人心里的小太阳。',
+          tagline: '有你在，世界就变软了',
+          tags: ['温柔', '体贴', '共情力强'],
+          description: '你有一种让人卸下防备的魔力。一个拥抱、一句“我懂”，就能接住别人的疲惫。温柔不是退让，而是你选择与这个世界相处的方式，也是很多人心里的小太阳。',
+          strengths: '很会安慰，也很会陪伴',
+          advice: '把这份温柔，也留一份给自己',
+          bond: '有话直说，他会认真接住你',
           colors: ['#F875AD', '#FFB26B', '#FFE59A'],
           gradientColors: ['#F57FB5', '#FFA5A5', '#FFC875', '#FFE5A0'],
           ink: '#4B2944',
@@ -1736,8 +1836,12 @@
           number: '04',
           emoji: '⚡',
           name: '灵感闪电侠',
-          tags: ['创意', '跳跃', '思维活跃'],
-          description: '你的脑内永远没有打烊。一个念头能长出十种可能，平凡日常也会被你玩出新花样。跳跃、好奇、敢于不同，你总能在别人没看见的地方，发现下一束灵感。',
+          tagline: '脑子里永远有新鲜点子',
+          tags: ['创意', '灵活', '好奇心强'],
+          description: '你的脑内永远没有打烊。一个念头能长出十种可能，平凡日常也会被你玩出新花样。跳跃、好奇、敢于不同，你总能在别人没看见的地方，找到下一束灵感。',
+          strengths: '点子多，脑洞开得漂亮',
+          advice: '挑一个最喜欢的，认真做到底',
+          bond: '别急着否定他的奇思妙想',
           colors: ['#E4CF45', '#8FD063', '#39BFA0'],
           gradientColors: ['#E4D34F', '#B9D85B', '#79CF79', '#3CBEA1'],
           ink: '#263F35',
@@ -1747,8 +1851,12 @@
           number: '05',
           emoji: '🌙',
           name: '月光守护者',
+          tagline: '不喧哗，却一直都在场',
           tags: ['安静', '可靠', '值得信赖'],
-          description: '你不一定站在人群中央，却总让人安心。情绪稳定、答应的事就会做到，你像夜里安静的月光，不喧哗，却始终在场。你的可靠，是很多人最珍贵的安全感。',
+          description: '你不一定站在人群中央，却总让人安心。情绪稳定、答应的事一定做到，你像夜里安静的月光，不喧哗，却始终在场。你的可靠，是很多人最珍贵的安全感。',
+          strengths: '稳得住，也靠得住',
+          advice: '偶尔说出需要，会被人接住',
+          bond: '守时守约，就是最好的回应',
           colors: ['#C8D3E8', '#819FC8', '#4D628D'],
           gradientColors: ['#C5D2E8', '#96AFD1', '#6D88B2', '#4C5E88'],
           ink: '#25334F',
@@ -1758,11 +1866,75 @@
           number: '06',
           emoji: '🎭',
           name: '千面变色龙',
-          tags: ['多面', '适应力强', '难以捉摸'],
+          tagline: '哪一种场合，都难不倒你',
+          tags: ['多面', '适应力强', '自由自在'],
           description: '你很难被一种标签定义。能在热闹里发光，也能在独处时充电；面对不同的人和场景，你总能找到新的打开方式。所谓捉摸不透，其实是你拥有丰富而自由的灵魂。',
+          strengths: '适应力满分，什么场都能融',
+          advice: '也给自己留一块不用扮演的地方',
+          bond: '给他一点空间，他会带来惊喜',
           colors: ['#F973A5', '#FFD166', '#68D8B3', '#68A9F5', '#AE7DEB'],
           gradientColors: ['#F376A4', '#F7B76B', '#F2D66D', '#68D3B0', '#69A9EB', '#AA79DE'],
           ink: '#34294B',
+          darkText: true
+        },
+        sun: {
+          number: '07',
+          emoji: '☀️',
+          name: '阳光连接者',
+          tagline: '你在的地方，气氛就亮了',
+          tags: ['真诚', '热心', '会带动气氛'],
+          description: '你像随身带着一小片晴天。见面先笑、开口先暖，总能找到话题让陌生变熟悉。你不是刻意热闹，只是真心喜欢人，所以大家也愿意围着你转。',
+          strengths: '自来熟，能把人连接起来',
+          advice: '热闹之外，也留点时间给自己充电',
+          bond: '直接回应他的热情，他会更开心',
+          colors: ['#FFB24D', '#FFC96B', '#FF9E6B'],
+          gradientColors: ['#FFB24D', '#FFC15C', '#FFAD6B', '#FF9578'],
+          ink: '#4A3418',
+          darkText: true
+        },
+        listen: {
+          number: '08',
+          emoji: '🎧',
+          name: '深夜倾听者',
+          tagline: '你把话听完，也把人放心上',
+          tags: ['耐心', '不评判', '陪伴感强'],
+          description: '你有一种很少人拥有的耐心：不打断、不评判、不急着给建议。你只是安静地听着，对方就已经被治愈了一半。你给的那句“我在”，比任何道理都有力量。',
+          strengths: '会听，也听得懂言外之意',
+          advice: '你的感受同样值得被听见',
+          bond: '找他聊聊，你说的话他真的会记住',
+          colors: ['#4B3F8F', '#7A5BB5', '#B98BD0'],
+          gradientColors: ['#3E3480', '#5B48A0', '#7E5FBB', '#A982D2'],
+          ink: '#FFFFFF',
+          darkText: false
+        },
+        logic: {
+          number: '09',
+          emoji: '🧩',
+          name: '逻辑拆解家',
+          tagline: '再乱的事，到你手里都有解',
+          tags: ['冷静', '条理清晰', '解决问题'],
+          description: '遇到难题时，你是那个先深呼吸的人。别人还在着急，你已经把问题拆成几块，一块一块解决掉。你的冷静不是冷淡，而是把关心落成了具体的行动。',
+          strengths: '想得清楚，也做得到位',
+          advice: '偶尔也允许自己什么都不解决',
+          bond: '把需求说清楚，他会帮你搞定',
+          colors: ['#2E7D8F', '#4FA8A6', '#9BD3C4'],
+          gradientColors: ['#256E82', '#358F97', '#4FA8A6', '#8ACBBE'],
+          ink: '#FFFFFF',
+          darkText: false
+        },
+        grow: {
+          number: '10',
+          emoji: '🌱',
+          name: '慢热生长者',
+          tagline: '慢慢来，但一直在往前',
+          tags: ['踏实', '有耐心', '后劲十足'],
+          description: '你不着急把自己摊开。熟了才热闹，做好了才分享，每一步都走得踏实。别人看到的是慢，其实你是在默默长根，等某天，你会安静地开出很漂亮的花。',
+          strengths: '耐得住，后劲特别足',
+          advice: '允许自己偶尔也冒一次险',
+          bond: '别催他，熟了会给你最真的那一面',
+          colors: ['#7FA650', '#A8C46B', '#D9E3A0'],
+          gradientColors: ['#6E9A46', '#8FB25A', '#AFCB76', '#D3E29B'],
+          ink: '#2E3A1C',
           darkText: true
         }
       };
@@ -1772,7 +1944,7 @@
           title: '周末的理想打开方式？',
           options: [
             { emoji: '🎮', text: '宅家打游戏', primary: 'moon', scores: { moon: 3, ocean: 1 } },
-            { emoji: '🎉', text: '出门聚会', primary: 'fire', scores: { fire: 3, heal: 1 } },
+            { emoji: '🎉', text: '出门聚会', primary: 'fire', scores: { fire: 3, sun: 2 } },
             { emoji: '📚', text: '安静看书', primary: 'ocean', scores: { ocean: 3, moon: 1 } },
             { emoji: '🎨', text: '搞创作', primary: 'spark', scores: { spark: 3, chameleon: 1 } }
           ]
@@ -1780,8 +1952,8 @@
         {
           title: '朋友找你倾诉时你会？',
           options: [
-            { emoji: '🫂', text: '给一个拥抱', primary: 'heal', scores: { heal: 3, moon: 1 } },
-            { emoji: '💡', text: '帮分析问题', primary: 'ocean', scores: { ocean: 3, moon: 1 } },
+            { emoji: '🫂', text: '给一个拥抱', primary: 'heal', scores: { heal: 3, listen: 2 } },
+            { emoji: '💡', text: '帮分析问题', primary: 'ocean', scores: { ocean: 3, logic: 1 } },
             { emoji: '🎵', text: '分享一首歌', primary: 'moon', scores: { moon: 3, heal: 1 } },
             { emoji: '😂', text: '讲个笑话', primary: 'spark', scores: { spark: 3, chameleon: 2 } }
           ]
@@ -1790,27 +1962,72 @@
           title: '选一个超能力？',
           options: [
             { emoji: '✈️', text: '飞行', primary: 'fire', scores: { fire: 3, spark: 1 } },
-            { emoji: '🔮', text: '读心', primary: 'ocean', scores: { ocean: 3, chameleon: 1 } },
+            { emoji: '🔮', text: '读心', primary: 'ocean', scores: { ocean: 3, listen: 1 } },
             { emoji: '⏰', text: '时间暂停', primary: 'moon', scores: { moon: 3, ocean: 1 } },
-            { emoji: '🌟', text: '隐身', primary: 'chameleon', scores: { chameleon: 3, moon: 1 } }
+            { emoji: '🌟', text: '隐身', primary: 'chameleon', scores: { chameleon: 3, grow: 1 } }
           ]
         },
         {
           title: '你的桌面通常是？',
           options: [
-            { emoji: '🗂️', text: '井井有条', primary: 'moon', scores: { moon: 3, ocean: 1 } },
+            { emoji: '🗂️', text: '井井有条', primary: 'moon', scores: { moon: 3, logic: 1 } },
             { emoji: '🎨', text: '有点乱但有个性', primary: 'spark', scores: { spark: 3, chameleon: 1 } },
-            { emoji: '🌪️', text: '灾难现场', primary: 'chameleon', scores: { chameleon: 3, fire: 1 } },
-            { emoji: '✨', text: '极简主义', primary: 'ocean', scores: { ocean: 3, moon: 1 } }
+            { emoji: '🌪️', text: '放养式自由生长', primary: 'chameleon', scores: { chameleon: 3, sun: 1 } },
+            { emoji: '✨', text: '极简主义', primary: 'logic', scores: { logic: 3, grow: 1 } }
           ]
         },
         {
-          title: '深夜emo时你会？',
+          title: '深夜 emo 时你会？',
           options: [
             { emoji: '📝', text: '写日记', primary: 'ocean', scores: { ocean: 3, moon: 1 } },
-            { emoji: '🎧', text: '听歌到天亮', primary: 'heal', scores: { heal: 3, moon: 1 } },
-            { emoji: '💬', text: '找朋友聊天', primary: 'heal', scores: { heal: 3, fire: 1 } },
-            { emoji: '🏃', text: '出门走走', primary: 'fire', scores: { fire: 3, spark: 1 } }
+            { emoji: '🎧', text: '听歌到天亮', primary: 'heal', scores: { heal: 3, listen: 1 } },
+            { emoji: '💬', text: '找朋友聊天', primary: 'sun', scores: { sun: 3, heal: 1 } },
+            { emoji: '🌙', text: '关掉手机早点睡', primary: 'grow', scores: { grow: 3, moon: 1 } }
+          ]
+        },
+        {
+          title: '计划突然被打乱时，你更可能？',
+          options: [
+            { emoji: '🔥', text: '立刻换条路线，先动起来', primary: 'fire', scores: { fire: 3, spark: 1 } },
+            { emoji: '🧩', text: '冷静看看还有哪些选择', primary: 'logic', scores: { logic: 3, ocean: 1 } },
+            { emoji: '🎈', text: '顺势看看会不会更有意思', primary: 'chameleon', scores: { chameleon: 3, sun: 1 } },
+            { emoji: '🌿', text: '有点小失落，但慢慢就顺了', primary: 'grow', scores: { grow: 3, spark: 1 } }
+          ]
+        },
+        {
+          title: '陌生人在路边向你求助，你会？',
+          options: [
+            { emoji: '🤝', text: '立刻上前帮忙', primary: 'sun', scores: { sun: 3, fire: 1 } },
+            { emoji: '🔍', text: '先问清楚情况再帮', primary: 'logic', scores: { logic: 3, grow: 1 } },
+            { emoji: '🙂', text: '安静帮完就走', primary: 'listen', scores: { listen: 3, heal: 1 } },
+            { emoji: '🌱', text: '有点害羞，但会想办法帮', primary: 'grow', scores: { grow: 3, listen: 1 } }
+          ]
+        },
+        {
+          title: '忙完一整天，你最想？',
+          options: [
+            { emoji: '💬', text: '找朋友聊两句', primary: 'sun', scores: { sun: 3, fire: 1 } },
+            { emoji: '🎧', text: '一个人安静回血', primary: 'listen', scores: { listen: 3, moon: 1 } },
+            { emoji: '🧩', text: '复盘一下今天', primary: 'logic', scores: { logic: 3, ocean: 1 } },
+            { emoji: '🍲', text: '给自己做点好吃的', primary: 'heal', scores: { heal: 3, grow: 1 } }
+          ]
+        },
+        {
+          title: '朋友低落时，你的第一反应是？',
+          options: [
+            { emoji: '🫂', text: '先抱抱他', primary: 'heal', scores: { heal: 3, listen: 1 } },
+            { emoji: '👂', text: '陪着他，不急着说话', primary: 'listen', scores: { listen: 3, heal: 1 } },
+            { emoji: '😂', text: '讲个冷笑话逗他', primary: 'spark', scores: { spark: 3, chameleon: 1 } },
+            { emoji: '🏃', text: '拉他出去走走', primary: 'fire', scores: { fire: 3, sun: 1 } }
+          ]
+        },
+        {
+          title: '哪句赞美最让你开心？',
+          options: [
+            { emoji: '🎧', text: '“跟你在一起很放松”', primary: 'listen', scores: { listen: 3, heal: 1 } },
+            { emoji: '🌱', text: '“你真的很稳、很可靠”', primary: 'grow', scores: { grow: 3, moon: 1 } },
+            { emoji: '☀️', text: '“有你在气氛就很好”', primary: 'sun', scores: { sun: 3, fire: 1 } },
+            { emoji: '🎭', text: '“你总能和大家聊得来”', primary: 'chameleon', scores: { chameleon: 3, logic: 1 } }
           ]
         }
       ];
@@ -1828,6 +2045,7 @@
       const loadingPercent = document.getElementById('loadingPercent');
       const resultCard = document.getElementById('resultCard');
       const saveCardButton = document.getElementById('saveCardButton');
+      const shareButton = document.getElementById('shareButton');
       const saveModal = document.getElementById('saveModal');
       const closeModalButton = document.getElementById('closeModalButton');
       const resultPreview = document.getElementById('resultPreview');
@@ -1871,12 +2089,14 @@
       function renderQuestion() {
         const question = questions[currentQuestion];
         const number = String(currentQuestion + 1).padStart(2, '0');
-        stepCount.innerHTML = `${number} <span>/ 05</span>`;
+        const total = String(questions.length).padStart(2, '0');
+        stepCount.innerHTML = `${number} <span>/ ${total}</span>`;
         progressFill.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+        progressTrack.setAttribute('aria-valuemax', String(questions.length));
         progressTrack.setAttribute('aria-valuenow', String(currentQuestion + 1));
 
         questionStage.innerHTML = `
-          <div class="question-index">QUESTION ${number} / 05</div>
+          <div class="question-index">QUESTION ${number} / ${total}</div>
           <h2 class="question-title">${question.title}</h2>
           <p class="question-tip">凭第一直觉，选出最像你的答案</p>
           <div class="options-list">
@@ -1997,11 +2217,22 @@
         resultCard.style.setProperty('--card-ink', personality.ink);
         resultCard.style.setProperty('--card-muted', muted);
         resultCard.style.setProperty('--card-glass', glass);
-        document.getElementById('resultNumber').textContent = `NO.${personality.number} / 06`;
+        document.getElementById('resultNumber').textContent = `NO.${personality.number} / ${String(Object.keys(personalities).length).padStart(2, '0')}`;
         document.getElementById('resultEmoji').textContent = personality.emoji;
         document.getElementById('resultName').textContent = personality.name;
+        document.getElementById('resultTagline').textContent = personality.tagline;
         document.getElementById('resultDescription').textContent = personality.description;
         document.getElementById('resultTags').innerHTML = personality.tags.map((tag) => `<span class="result-tag">${tag}</span>`).join('');
+        document.getElementById('resultHighlights').innerHTML = [
+          ['你的闪光点', personality.strengths],
+          ['你可以试试', personality.advice],
+          ['和你相处', personality.bond]
+        ].map(([key, value]) => `
+          <div class="highlight-row">
+            <span class="highlight-key">${key}</span>
+            <span class="highlight-text">${value}</span>
+          </div>
+        `).join('');
         document.getElementById('resultPalette').innerHTML = personality.colors.map((color) => `
           <div class="palette-color">
             <span class="palette-swatch" style="background:${color}"></span>
@@ -2097,76 +2328,102 @@
         ctx.textBaseline = 'alphabetic';
         ctx.font = `700 25px ${fontFamily}`;
         ctx.textAlign = 'left';
-        ctx.fillText('ONE MINUTE PERSONALITY TEST', 92, 120);
+        ctx.fillText('10 QUESTIONS PERSONALITY TEST', 92, 118);
         ctx.textAlign = 'right';
-        ctx.fillText(`NO.${personality.number} / 06`, 988, 120);
+        ctx.fillText(`NO.${personality.number} / ${String(Object.keys(personalities).length).padStart(2, '0')}`, 988, 118);
 
         ctx.textAlign = 'center';
         ctx.globalAlpha = .16;
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.arc(540, 342, 143, 0, Math.PI * 2);
+        ctx.arc(540, 306, 120, 0, Math.PI * 2);
         ctx.fill();
         ctx.globalAlpha = .48;
         ctx.setLineDash([9, 12]);
         ctx.beginPath();
-        ctx.arc(540, 342, 160, 0, Math.PI * 2);
+        ctx.arc(540, 306, 136, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.globalAlpha = 1;
-        ctx.font = '142px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
-        ctx.fillText(personality.emoji, 540, 392);
+        ctx.font = '118px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+        ctx.fillText(personality.emoji, 540, 348);
 
         ctx.fillStyle = muted;
         ctx.font = `700 21px ${fontFamily}`;
-        ctx.fillText('YOUR HIDDEN PERSONALITY', 540, 520);
+        ctx.fillText('YOUR HIDDEN PERSONALITY', 540, 462);
         ctx.fillStyle = personality.ink;
-        ctx.font = `900 86px ${fontFamily}`;
-        ctx.fillText(personality.name, 540, 625);
+        ctx.font = `900 76px ${fontFamily}`;
+        ctx.fillText(personality.name, 540, 546);
 
-        ctx.font = `700 29px ${fontFamily}`;
-        const tagWidths = personality.tags.map((tag) => ctx.measureText(tag).width + 54);
-        const totalTagWidth = tagWidths.reduce((sum, width) => sum + width, 0) + (personality.tags.length - 1) * 18;
+        ctx.fillStyle = muted;
+        ctx.font = `400 29px ${fontFamily}`;
+        ctx.fillText(personality.tagline, 540, 590);
+
+        ctx.font = `700 27px ${fontFamily}`;
+        const tagWidths = personality.tags.map((tag) => ctx.measureText(tag).width + 50);
+        const totalTagWidth = tagWidths.reduce((sum, width) => sum + width, 0) + (personality.tags.length - 1) * 16;
         let tagX = (1080 - totalTagWidth) / 2;
         personality.tags.forEach((tag, index) => {
-          roundedRect(ctx, tagX, 675, tagWidths[index], 62, 31);
+          roundedRect(ctx, tagX, 620, tagWidths[index], 56, 28);
           ctx.fillStyle = personality.darkText ? 'rgba(255,255,255,.25)' : 'rgba(255,255,255,.14)';
           ctx.fill();
           ctx.strokeStyle = personality.darkText ? 'rgba(255,255,255,.42)' : 'rgba(255,255,255,.28)';
           ctx.lineWidth = 1.5;
           ctx.stroke();
           ctx.fillStyle = personality.ink;
-          ctx.fillText(tag, tagX + tagWidths[index] / 2, 716);
-          tagX += tagWidths[index] + 18;
+          ctx.fillText(tag, tagX + tagWidths[index] / 2, 657);
+          tagX += tagWidths[index] + 16;
         });
 
         ctx.strokeStyle = muted;
         ctx.globalAlpha = .35;
         ctx.beginPath();
-        ctx.moveTo(92, 790);
-        ctx.lineTo(988, 790);
+        ctx.moveTo(92, 704);
+        ctx.lineTo(988, 704);
         ctx.stroke();
         ctx.globalAlpha = 1;
 
         ctx.fillStyle = muted;
-        ctx.font = `400 35px ${fontFamily}`;
+        ctx.font = `400 33px ${fontFamily}`;
         ctx.textAlign = 'left';
-        drawWrappedText(ctx, personality.description, 94, 866, 892, 57, 4);
+        drawWrappedText(ctx, personality.description, 94, 762, 892, 50, 4);
+
+        [
+          ['你的闪光点', personality.strengths],
+          ['你可以试试', personality.advice],
+          ['和你相处', personality.bond]
+        ].forEach(([key, value], index) => {
+          const rowY = 972 + index * 52;
+          ctx.textAlign = 'left';
+          ctx.font = `800 24px ${fontFamily}`;
+          const keyWidth = ctx.measureText(key).width + 26;
+          roundedRect(ctx, 94, rowY - 30, keyWidth, 40, 10);
+          ctx.fillStyle = personality.darkText ? 'rgba(255,255,255,.3)' : 'rgba(255,255,255,.17)';
+          ctx.fill();
+          ctx.strokeStyle = personality.darkText ? 'rgba(255,255,255,.46)' : 'rgba(255,255,255,.3)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = personality.ink;
+          ctx.fillText(key, 107, rowY);
+          ctx.fillStyle = muted;
+          ctx.font = `400 28px ${fontFamily}`;
+          drawWrappedText(ctx, value, 94 + keyWidth + 16, rowY, 988 - 94 - keyWidth - 16, 38, 1);
+        });
 
         ctx.fillStyle = personality.ink;
         ctx.font = `800 28px ${fontFamily}`;
-        ctx.fillText('你的灵魂配色', 94, 1120);
+        ctx.fillText('你的灵魂配色', 94, 1136);
         ctx.fillStyle = muted;
         ctx.font = `700 18px ${fontFamily}`;
         ctx.textAlign = 'right';
-        ctx.fillText('SOUL PALETTE', 986, 1120);
+        ctx.fillText('SOUL PALETTE', 986, 1136);
 
         const colorCount = personality.colors.length;
         const paletteWidth = 892 / colorCount;
         personality.colors.forEach((color, index) => {
           const centerX = 94 + paletteWidth * index + paletteWidth / 2;
           ctx.beginPath();
-          ctx.arc(centerX, 1188, 31, 0, Math.PI * 2);
+          ctx.arc(centerX, 1198, 30, 0, Math.PI * 2);
           ctx.fillStyle = color;
           ctx.fill();
           ctx.strokeStyle = 'rgba(255,255,255,.65)';
@@ -2175,22 +2432,22 @@
           ctx.fillStyle = muted;
           ctx.font = `700 ${colorCount > 3 ? 17 : 20}px ui-monospace, monospace`;
           ctx.textAlign = 'center';
-          ctx.fillText(color, centerX, 1255);
+          ctx.fillText(color, centerX, 1262);
         });
 
         ctx.strokeStyle = muted;
         ctx.globalAlpha = .3;
         ctx.beginPath();
-        ctx.moveTo(92, 1304);
-        ctx.lineTo(988, 1304);
+        ctx.moveTo(92, 1300);
+        ctx.lineTo(988, 1300);
         ctx.stroke();
         ctx.globalAlpha = 1;
         ctx.fillStyle = muted;
         ctx.font = `400 22px ${fontFamily}`;
         ctx.textAlign = 'left';
-        ctx.fillText('每一种人格，都在闪闪发光', 94, 1360);
+        ctx.fillText('每一种人格，都在闪闪发光', 94, 1352);
         ctx.textAlign = 'right';
-        ctx.fillText('✦  SOUL / 001', 986, 1360);
+        ctx.fillText('✦  SOUL / 001', 986, 1352);
         ctx.restore();
 
         roundedRect(ctx, 24, 24, 1032, 1392, 66);
@@ -2225,9 +2482,53 @@
         toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2200);
       }
 
+      async function copyPageLink(url) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(url);
+            return true;
+          } catch (error) {
+            // 权限不可用时回退到下方兼容方案
+          }
+        }
+        try {
+          const input = document.createElement('textarea');
+          input.value = url;
+          input.setAttribute('readonly', '');
+          input.style.position = 'fixed';
+          input.style.top = '-9999px';
+          input.style.opacity = '0';
+          document.body.appendChild(input);
+          input.select();
+          input.setSelectionRange(0, url.length);
+          const copied = document.execCommand('copy');
+          document.body.removeChild(input);
+          return copied;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      async function shareResult() {
+        if (!currentResult) return;
+        const url = location.href;
+        const text = `我测出了「${currentResult.name}」${currentResult.emoji} ${currentResult.tagline}，来看看你的隐藏人格是哪种？`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: '你的隐藏人格是？', text, url });
+            return;
+          } catch (error) {
+            // 用户取消或不支持当前环境时，回退到复制链接
+          }
+        }
+        const copied = await copyPageLink(url);
+        showToast(copied ? '链接已复制，粘贴给朋友' : '长按地址栏复制链接分享给朋友');
+      }
+
       startButton.addEventListener('click', startTest);
       restartButton.addEventListener('click', startTest);
       saveCardButton.addEventListener('click', openSaveModal);
+      shareButton.addEventListener('click', shareResult);
       closeModalButton.addEventListener('click', closeSaveModal);
       saveModal.addEventListener('click', (event) => {
         if (event.target === saveModal) closeSaveModal();

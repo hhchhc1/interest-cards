@@ -1376,6 +1376,7 @@
       <div class="achievement-actions">
         <button class="primary-button" id="continueButton" type="button"><span id="continueButtonLabel">继续探索</span><span class="button-arrow">→</span></button>
         <button class="secondary-button" id="achievementHomeButton" type="button">返回封面</button>
+        <button class="secondary-button" id="shareButton" type="button">分享给好友</button>
       </div>
       <p class="save-note">✓ 探索进度已自动保存在这台设备</p>
     </section>
@@ -1767,6 +1768,44 @@
         toastTimer = setTimeout(() => toast.classList.remove("show"), 2250);
       }
 
+      function fallbackCopyLink() {
+        const input = document.createElement("input");
+        input.value = location.href;
+        input.setAttribute("readonly", "readonly");
+        input.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;";
+        document.body.appendChild(input);
+        let copied = false;
+        try {
+          input.select();
+          input.setSelectionRange(0, input.value.length);
+          copied = document.execCommand("copy");
+        } catch (error) {
+          copied = false;
+        }
+        input.remove();
+        return copied;
+      }
+
+      async function shareCard() {
+        const data = {
+          title: document.title,
+          text: "我在「冷知识探索器」玩了一下，你也来试试",
+          url: location.href
+        };
+        if (navigator.share) {
+          try { await navigator.share(data); return; }
+          catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        let copied = false;
+        try {
+          await navigator.clipboard.writeText(location.href);
+          copied = true;
+        } catch (error) {
+          copied = fallbackCopyLink();
+        }
+        showToast(copied ? "链接已复制，粘贴给朋友就能玩" : "请长按地址栏复制链接，分享给朋友");
+      }
+
       function handleVote(type) {
         if (transitioning) return;
         const fact = facts[currentIndex];
@@ -1925,6 +1964,7 @@
         else showCover();
       });
       $("achievementHomeButton").addEventListener("click", showCover);
+      $("shareButton").addEventListener("click", shareCard);
 
       $("continueButton").addEventListener("click", () => {
         if (count() === TOTAL) {
