@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#151a2e">
+  <title>今日情绪充电站 · 选一个情绪，领走一句温柔提醒</title>
+  <style>
+    :root {
+      --paper: #f2f4fb;
+      --muted: #a6afc4;
+      --line: rgba(255, 255, 255, .14);
+      --glass: rgba(255, 255, 255, .07);
+      --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; }
+    body {
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: var(--paper);
+      background: #05070d;
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+    button:focus-visible { outline: 2px solid var(--accent, #aab6ff); outline-offset: 3px; }
+    svg { display: block; }
+
+    /* ============ 主题 ============ */
+    .app {
+      position: relative;
+      isolation: isolate;
+      width: min(100vw, 430px);
+      height: 100dvh;
+      max-height: 932px;
+      overflow: hidden;
+      color: var(--paper);
+      background: linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 56%, var(--bg-3) 100%);
+      box-shadow: 0 0 80px rgba(0, 0, 0, .5);
+
+      --bg-1: #101526;
+      --bg-2: #232b4a;
+      --bg-3: #38406b;
+      --accent: #a9b6ff;
+      --accent-2: #d6dcff;
+      --btn-ink: #11162a;
+    }
+    .app[data-mood="tired"] {
+      --bg-1: #101a2e; --bg-2: #23324f; --bg-3: #3c4f74;
+      --accent: #9fb6ea; --accent-2: #cfdcf9; --btn-ink: #0e1626;
+    }
+    .app[data-mood="anxious"] {
+      --bg-1: #171029; --bg-2: #302456; --bg-3: #513a7e;
+      --accent: #c0a6ff; --accent-2: #e2d6ff; --btn-ink: #180f2c;
+    }
+    .app[data-mood="low"] {
+      --bg-1: #0b1723; --bg-2: #183246; --bg-3: #2a5069;
+      --accent: #8ec9e8; --accent-2: #cbe8f6; --btn-ink: #08141f;
+    }
+    .app[data-mood="good"] {
+      --bg-1: #0e211d; --bg-2: #1a4034; --bg-3: #28604e;
+      --accent: #93e6c0; --accent-2: #d2f6e6; --btn-ink: #08211a;
+    }
+    .app[data-mood="calm"] {
+      --bg-1: #0a1d1a; --bg-2: #14352c; --bg-3: #1f4b40;
+      --accent: #a6e8cb; --accent-2: #daf7ea; --btn-ink: #08201a;
+    }
+    .app[data-mood="lost"] {
+      --bg-1: #151a24; --bg-2: #29313f; --bg-3: #414c60;
+      --accent: #bcc9dd; --accent-2: #e2e9f4; --btn-ink: #131822;
+    }
+
+    .blob {
+      position: absolute; z-index: 0; border-radius: 50%;
+      background: var(--accent); opacity: .16;
+      filter: blur(72px); pointer-events: none;
+    }
+    .blob.one { width: 270px; height: 270px; top: -96px; right: -74px; }
+    .blob.two { width: 240px; height: 240px; bottom: -90px; left: -84px; opacity: .11; }
+
+    /* ============ 屏幕 ============ */
+    .screen {
+      position: absolute; inset: 0; z-index: 1;
+      display: flex; flex-direction: column;
+      padding: max(10px, env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+    .screen[hidden] { display: none; }
+    .screen:not([hidden]) { animation: screenIn .46s cubic-bezier(.22, .8, .3, 1) both; }
+
+    /* ============ 品牌 / 通用 ============ */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 56px; flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-mark {
+      width: 26px; height: 26px;
+      object-fit: contain;
+      background: transparent;
+      filter: drop-shadow(0 2px 7px rgba(0, 0, 0, .4));
+    }
+    .brand-text {
+      font-size: 11px; font-weight: 500;
+      letter-spacing: .2em;
+      color: rgba(255, 255, 255, .82);
+    }
+    .topbar-label {
+      font-size: 11px; letter-spacing: .16em;
+      color: var(--muted);
+    }
+    .icon-btn {
+      width: 44px; height: 44px;
+      display: grid; place-items: center;
+      margin-left: -10px;
+      border: 1px solid transparent;
+      border-radius: 50%;
+      color: rgba(255, 255, 255, .8);
+      transition: background .2s, border-color .2s;
+    }
+    .icon-btn:active { background: rgba(255, 255, 255, .08); border-color: var(--line); }
+    .icon-btn svg { width: 19px; height: 19px; }
+
+    /* ============ 封面 ============ */
+    .cover-hero { flex-shrink: 0; margin-top: auto; padding: 10px 2px 20px; }
+    .cover-kicker {
+      margin-bottom: 10px;
+      font-size: 10.5px; letter-spacing: .22em;
+      color: var(--accent);
+      opacity: .9;
+    }
+    .cover-title {
+      font-size: 26px; font-weight: 700; line-height: 1.36;
+      letter-spacing: .01em;
+      color: #f6f7fd;
+    }
+    .cover-sub {
+      margin-top: 10px;
+      max-width: 310px;
+      font-size: 12.5px; line-height: 1.8;
+      color: var(--muted);
+    }
+    .mood-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .mood-card {
+      min-height: 104px;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      text-align: left;
+      transition: transform .18s ease, border-color .2s, background .2s;
+    }
+    .mood-card:active {
+      transform: scale(.97);
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, .12);
+    }
+    .mood-card-emoji { font-size: 24px; line-height: 1.25; }
+    .mood-card-name {
+      font-size: 15px; font-weight: 600; letter-spacing: .02em;
+      color: #f4f6fc;
+    }
+    .mood-card-desc {
+      margin-top: 1px;
+      font-size: 11.5px; line-height: 1.5;
+      color: var(--muted);
+    }
+    .cover-note {
+      margin-top: auto;
+      padding-top: 18px;
+      text-align: center;
+      font-size: 10.5px; letter-spacing: .06em;
+      color: rgba(166, 175, 196, .72);
+    }
+
+    /* ============ 呼吸 ============ */
+    .breath-main {
+      flex: 1 1 auto;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 26px;
+      padding: 10px 0;
+    }
+    .breath-stage {
+      position: relative;
+      width: min(72vw, 268px);
+      aspect-ratio: 1 / 1;
+    }
+    .breath-svg { width: 100%; height: 100%; overflow: visible; }
+    .bt-scale {
+      transform-origin: 130px 130px;
+      transform: scale(.8);
+      transition: transform 4s cubic-bezier(.4, 0, .3, 1);
+    }
+    .bt-track { fill: none; stroke: rgba(255, 255, 255, .1); stroke-width: 1; }
+    .bt-progress {
+      fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round;
+      opacity: .75;
+    }
+    .bt-disc { fill: url(#discFill); }
+    .bt-ring { fill: none; stroke: rgba(255, 255, 255, .2); stroke-width: 1; }
+    #discFill .s1 { stop-color: var(--accent); stop-opacity: .34; }
+    #discFill .s2 { stop-color: var(--accent); stop-opacity: .03; }
+    .breath-caption {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 6px;
+      pointer-events: none;
+      text-align: center;
+    }
+    .breath-phase {
+      font-size: 22px; font-weight: 600; letter-spacing: .14em;
+      color: #f6f8ff;
+      text-indent: .14em;
+    }
+    .breath-round {
+      font-size: 11px; letter-spacing: .12em;
+      color: var(--muted);
+    }
+    .breath-hint {
+      font-size: 12px; letter-spacing: .1em;
+      color: var(--muted);
+    }
+    .text-btn {
+      min-height: 44px;
+      align-self: center;
+      padding: 0 20px;
+      font-size: 13px; letter-spacing: .08em;
+      color: rgba(255, 255, 255, .72);
+      text-decoration: underline;
+      text-decoration-color: rgba(255, 255, 255, .28);
+      text-underline-offset: 6px;
+    }
+    .text-btn:active { color: #fff; }
+
+    /* ============ 结果 ============ */
+    .result-body {
+      flex: 1 1 auto;
+      display: flex; flex-direction: column;
+      margin-top: 6px;
+      padding: 4px 2px 16px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .result-body::-webkit-scrollbar { display: none; }
+    .result-body::before, .result-body::after { content: ""; flex: 1 1 0; min-height: 0; }
+    .result-tag {
+      align-self: flex-start;
+      flex-shrink: 0;
+      margin-bottom: 18px;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 15px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .06);
+      font-size: 13px; letter-spacing: .08em;
+    }
+    .result-tag-emoji { font-size: 17px; }
+    .result-copy {
+      flex-shrink: 0;
+      margin-bottom: 18px;
+      font-size: 15px; line-height: 1.98;
+      letter-spacing: .012em;
+      color: #e9edf9;
+    }
+    .action-card {
+      flex-shrink: 0;
+      padding: 16px 18px 17px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+    .action-label {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 10.5px; letter-spacing: .16em;
+      color: var(--accent);
+    }
+    .action-label::before {
+      content: ""; width: 16px; height: 1px;
+      background: currentColor; opacity: .8;
+    }
+    .action-text {
+      margin-top: 9px;
+      font-size: 14.5px; line-height: 1.7;
+      color: #f1f4fc;
+    }
+    .result-actions {
+      flex-shrink: 0;
+      display: flex; flex-direction: column; gap: 10px;
+      padding-top: 4px;
+    }
+    .primary-btn {
+      min-height: 52px; width: 100%;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: 24px;
+      background: linear-gradient(118deg, var(--accent-2), var(--accent));
+      color: var(--btn-ink);
+      font-size: 15px; font-weight: 600; letter-spacing: .08em;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, .28), inset 0 1px rgba(255, 255, 255, .6);
+      transition: transform .18s, opacity .2s;
+    }
+    .primary-btn:active { transform: scale(.975); }
+    .btn-row { display: flex; gap: 10px; }
+    .ghost-btn {
+      flex: 1 1 0; min-height: 48px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, .05);
+      font-size: 13px; letter-spacing: .05em;
+      color: rgba(255, 255, 255, .92);
+      transition: background .2s, transform .18s;
+    }
+    .ghost-btn:active { background: rgba(255, 255, 255, .11); transform: scale(.975); }
+
+    /* ============ Toast ============ */
+    .toast {
+      position: absolute; z-index: 20;
+      left: 50%; bottom: max(96px, calc(env(safe-area-inset-bottom) + 84px));
+      max-width: 84%;
+      padding: 11px 18px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 22px;
+      background: rgba(12, 16, 26, .9);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .34);
+      font-size: 12px; letter-spacing: .04em;
+      color: #f3f6ff;
+      white-space: nowrap;
+      opacity: 0; visibility: hidden;
+      transform: translate(-50%, 12px);
+      transition: opacity .28s, transform .28s, visibility .28s;
+    }
+    .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (hover: hover) {
+      .mood-card:hover { border-color: rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .1); }
+      .ghost-btn:hover { background: rgba(255, 255, 255, .09); }
+    }
+    @media (max-height: 700px) {
+      .cover-hero { padding-bottom: 16px; }
+      .cover-title { font-size: 23px; }
+      .cover-sub { font-size: 12px; }
+      .mood-card { min-height: 96px; padding: 12px; }
+      .breath-hint { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+      }
+      .bt-scale { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <span class="blob one"></span>
+    <span class="blob two"></span>
+
+    <!-- ================= 封面屏 ================= -->
+    <section class="screen cover" id="screen-cover">
+      <header class="topbar">
+        <div class="brand">
+          <img class="brand-mark" src="img/mascot.png" alt="">
+          <span class="brand-text">MOOD STATION</span>
+        </div>
+      </header>
+
+      <div class="cover-hero">
+        <p class="cover-kicker">今日情绪充电站</p>
+        <h1 class="cover-title">今天，你是什么情绪？</h1>
+        <p class="cover-sub">选一个此刻的情绪，跟着呼吸一会儿，领走一句今天属于你的温柔提醒。</p>
+      </div>
+
+      <div class="mood-grid" id="moodGrid">
+        <button class="mood-card" type="button" data-mood="tired">
+          <span class="mood-card-emoji">😮‍💨</span>
+          <span class="mood-card-name">累了</span>
+          <span class="mood-card-desc">电量见底，只想放空</span>
+        </button>
+        <button class="mood-card" type="button" data-mood="anxious">
+          <span class="mood-card-emoji">😰</span>
+          <span class="mood-card-name">焦虑</span>
+          <span class="mood-card-desc">心里有根弦一直绷着</span>
+        </button>
+        <button class="mood-card" type="button" data-mood="low">
+          <span class="mood-card-emoji">🌧</span>
+          <span class="mood-card-name">低落</span>
+          <span class="mood-card-desc">像在下雨，说不出原因</span>
+        </button>
+        <button class="mood-card" type="button" data-mood="good">
+          <span class="mood-card-emoji">🙂</span>
+          <span class="mood-card-name">还不错</span>
+          <span class="mood-card-desc">没什么大事，挺稳的</span>
+        </button>
+        <button class="mood-card" type="button" data-mood="calm">
+          <span class="mood-card-emoji">🌿</span>
+          <span class="mood-card-name">平静</span>
+          <span class="mood-card-desc">起不了波澜，很舒服</span>
+        </button>
+        <button class="mood-card" type="button" data-mood="lost">
+          <span class="mood-card-emoji">🌫</span>
+          <span class="mood-card-name">迷茫</span>
+          <span class="mood-card-desc">看不清下一步的方向</span>
+        </button>
+      </div>
+
+      <p class="cover-note">仅供放松，不替代专业帮助</p>
+    </section>
+
+    <!-- ================= 呼吸屏 ================= -->
+    <section class="screen breath" id="screen-breath" hidden>
+      <header class="topbar">
+        <button class="icon-btn" id="backBtn" type="button" aria-label="返回封面">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7"/>
+          </svg>
+        </button>
+        <span class="topbar-label">呼吸练习</span>
+      </header>
+
+      <div class="breath-main">
+        <div class="breath-stage">
+          <svg class="breath-svg" viewBox="0 0 260 260" aria-hidden="true">
+            <defs>
+              <radialGradient id="discFill" cx="50%" cy="46%" r="62%">
+                <stop class="s1" offset="0%"></stop>
+                <stop class="s2" offset="100%"></stop>
+              </radialGradient>
+            </defs>
+            <circle class="bt-track" cx="130" cy="130" r="108"></circle>
+            <circle class="bt-progress" id="breathProgress" cx="130" cy="130" r="108" transform="rotate(-90 130 130)"></circle>
+            <g class="bt-scale" id="breathScale">
+              <circle class="bt-disc" cx="130" cy="130" r="70"></circle>
+              <circle class="bt-ring" cx="130" cy="130" r="88"></circle>
+            </g>
+          </svg>
+          <div class="breath-caption" aria-live="polite">
+            <div class="breath-phase" id="phaseName">吸气</div>
+            <div class="breath-round" id="roundLabel">第 1 / 3 轮</div>
+          </div>
+        </div>
+        <p class="breath-hint">跟着圆环，慢慢来</p>
+      </div>
+
+      <button class="text-btn" id="skipBtn" type="button">跳过呼吸</button>
+    </section>
+
+    <!-- ================= 结果屏 ================= -->
+    <section class="screen result" id="screen-result" hidden>
+      <header class="topbar">
+        <div class="brand">
+          <img class="brand-mark" src="img/mascot.png" alt="">
+          <span class="brand-text">MOOD STATION</span>
+        </div>
+      </header>
+
+      <div class="result-body" id="resultBody">
+        <div class="result-tag">
+          <span class="result-tag-emoji" id="resultEmoji">😮‍💨</span>
+          <span id="resultMood">累了</span>
+        </div>
+        <p class="result-copy" id="resultCopy"></p>
+        <div class="action-card">
+          <p class="action-label">今天可以做的一件小事</p>
+          <p class="action-text" id="resultAction"></p>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button class="primary-btn" id="saveBtn" type="button">保存今日卡片</button>
+        <div class="btn-row">
+          <button class="ghost-btn" id="shareBtn" type="button">分享给好友</button>
+          <button class="ghost-btn" id="switchBtn" type="button">换一个情绪</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var DATA = {
+        tired: {
+          name: '累了', emoji: '😮‍💨',
+          palette: { a: '#101a2e', b: '#23324f', c: '#3c4f74', accent: '#9fb6ea' },
+          copies: [
+            '累到这个份上，说明你已经撑了很久，不是你不努力，也不是你不够好。此刻不用再想任何待办的事，把肩膀放下来，让下巴松一点。你不需要用效率证明自己值得被好好对待，光是撑过今天，就已经很够了。',
+            '身体比脑子诚实，它先说了停。那就听它一次：现在不追进度，也不解释状态，允许自己慢半拍。你会发现，世界不会因为你坐下十分钟就塌掉，而你会在那十分钟里，慢慢回到自己身上，也慢慢想起自己原本的样子。'
+          ],
+          actions: [
+            '去接一杯温水，慢慢喝完',
+            '把手机放远一点，躺平闭眼十分钟',
+            '提前半小时睡，把明天的事写在纸上就合上'
+          ]
+        },
+        anxious: {
+          name: '焦虑', emoji: '😰',
+          palette: { a: '#171029', b: '#302456', c: '#513a7e', accent: '#c0a6ff' },
+          copies: [
+            '焦虑是因为你在乎，它在提醒你这件事情对你重要。但此刻的你不需要把它全部想明白，也不需要立刻做出正确的决定。先把注意力放回脚底和呼吸，让心跳慢下来，剩下的可以一件一件再处理，这一步不用做得漂亮，稳一点就好。',
+            '把未来所有可能一次扛在肩上，谁都喘不过气。你只需要面对眼前这一小块：今天能做的就先做一点，做不了的先放着。担心的事允许它待在背景里，而不是占满整个屏幕，你会松一些。你已经在面对了，这就足够。'
+          ],
+          actions: [
+            '做十次深呼吸，让呼气比吸气长一点',
+            '把担心的事写成三行，圈出今天能动的那个',
+            '离开屏幕，去窗边看两分钟远处的树'
+          ]
+        },
+        low: {
+          name: '低落', emoji: '🌧',
+          palette: { a: '#0b1723', b: '#183246', c: '#2a5069', accent: '#8ec9e8' },
+          copies: [
+            '难过的时候不必急着好起来，情绪也有它的季节，阴天不需要被说服成晴天。你可以什么都不说，就安静待一会儿。等它过去的时候，你会发现自己比想象中更结实，也更懂得怎么照顾自己。今天不用做任何人的太阳。',
+            '低落不是坏掉了，是你最近的力气都用在别处了。今天可以只做一件很轻的事：洗个热水澡，或者让窗外的光落进来一会儿。不必解释，也不必振作，被温柔对待的权利，你一直都有。今天先对自己软一点，哪怕只是一点点，也算数。'
+          ],
+          actions: [
+            '洗个热水澡，让水从肩膀往下冲一会儿',
+            '把窗帘拉开，让光进来，顺便整理一下床',
+            '给一个不用解释的人发一句：在吗'
+          ]
+        },
+        good: {
+          name: '还不错', emoji: '🙂',
+          palette: { a: '#0e211d', b: '#1a4034', c: '#28604e', accent: '#93e6c0' },
+          copies: [
+            '今天感觉还不错，这很好，就让它轻轻停在这里，不必急着放大，也不用担心它会消失。你可以顺手把这份好心情分出去一点点，一句夸奖、一条消息，都会让它在别人身上继续亮一会儿。好心情也值得被认真对待。',
+            '还不错，是一种很安稳的状态，说明你把自己照顾得挺好。趁着这份松弛，做点让今天更完整的小事：收拾一下桌面，或者把喜欢的那首歌完整听完。好日子不必轰轰烈烈，能被记住就够了，慢慢来，今天属于你。'
+          ],
+          actions: [
+            '把桌面收拾干净，只留自己喜欢的东西',
+            '给今天遇到的人发一句具体的夸奖',
+            '把喜欢的那首歌完整听完，什么都不做'
+          ]
+        },
+        calm: {
+          name: '平静', emoji: '🌿',
+          palette: { a: '#0a1d1a', b: '#14352c', c: '#1f4b40', accent: '#a6e8cb' },
+          copies: [
+            '此刻的平静很珍贵，它不是麻木，是你终于和自己的节奏对上了。不用急着找下一件事填满它，就让它慢慢铺开。你可以只是坐着，听周围的声音，允许今天没有特别的意义，也很好。此刻不用赶路，也没有人在催你。',
+            '能安静下来的人，心里通常已经走过很多路。此刻不必向外求证什么，也不用赶着去证明什么。把这份安静收好，像收起一件很合身的衣服，需要的时候，你会知道怎么再次穿上它。它一直都在你身上，只是偶尔被你忘了。'
+          ],
+          actions: [
+            '坐着听三分钟周围的声音，什么都不用做',
+            '泡一杯自己喜欢的味道，慢慢喝完',
+            '写下今天让你觉得舒服的一件小事'
+          ]
+        },
+        lost: {
+          name: '迷茫', emoji: '🌫',
+          palette: { a: '#151a24', b: '#29313f', c: '#414c60', accent: '#bcc9dd' },
+          copies: [
+            '看不清方向的时候，不代表你走错了路，只是雾还没散。此刻不用逼自己给出答案，先照顾好眼前这顿饭、这次睡眠、这口呼吸。方向常常不是想出来的，是走一步、再走一步之后才浮出来的。雾散的时候，你会认得自己走过的路。',
+            '迷茫里藏着一种可能：你还没有把自己定死。允许自己在原地待一会儿，不急着做选择，也不急着向谁解释。今天只需要做一点点让自己更清楚的事，比如写下三个你在意的词，答案会慢慢靠近。不着急，你有的是时间。'
+          ],
+          actions: [
+            '写下三个你在意的词，看看它们指向什么',
+            '挑一件最小的事做完，先拿回一点掌控感',
+            '去走十分钟路，不带耳机，也不带目的地'
+          ]
+        }
+      };
+
+      var PHASES = [
+        { name: '吸气', duration: 4000, scale: 1.1 },
+        { name: '停留', duration: 4000, scale: 1.1 },
+        { name: '呼气', duration: 6000, scale: 0.8 }
+      ];
+      var ROUNDS = 3;
+      var CYCLE = PHASES[0].duration + PHASES[1].duration + PHASES[2].duration;
+      var TOTAL = CYCLE * ROUNDS;
+
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      var app = document.getElementById('app');
+      var screens = {
+        cover: document.getElementById('screen-cover'),
+        breath: document.getElementById('screen-breath'),
+        result: document.getElementById('screen-result')
+      };
+      var breathScale = document.getElementById('breathScale');
+      var breathProgress = document.getElementById('breathProgress');
+      var phaseName = document.getElementById('phaseName');
+      var roundLabel = document.getElementById('roundLabel');
+      var resultBody = document.getElementById('resultBody');
+      var toastEl = document.getElementById('toast');
+
+      var ARC = 2 * Math.PI * 108;
+      breathProgress.style.strokeDasharray = ARC + ' ' + ARC;
+      breathProgress.style.strokeDashoffset = ARC;
+
+      var state = { mood: 'tired', copy: '', action: '' };
+      var breath = { timer: 0, start: 0, phase: -1, round: 0 };
+      var toastTimer = 0;
+
+      function showScreen(name) {
+        Object.keys(screens).forEach(function (key) {
+          screens[key].hidden = key !== name;
+        });
+      }
+
+      function pick(list) {
+        return list[Math.floor(Math.random() * list.length)];
+      }
+
+      function showToast(message) {
+        clearTimeout(toastTimer);
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2400);
+      }
+
+      function setTheme(mood) {
+        app.setAttribute('data-mood', mood);
+      }
+
+      function selectMood(mood) {
+        if (!DATA[mood]) return;
+        state.mood = mood;
+        setTheme(mood);
+        startBreath();
+        showScreen('breath');
+      }
+
+      /* ---------- 呼吸 ---------- */
+      function setPhase(index) {
+        var phase = PHASES[index];
+        phaseName.textContent = phase.name;
+        if (!reduceMotion.matches) {
+          breathScale.style.transitionDuration = phase.duration + 'ms';
+          breathScale.style.transform = 'scale(' + phase.scale + ')';
+        }
+      }
+
+      function startBreath() {
+        stopBreath();
+        breath.phase = -1;
+        breath.round = 0;
+        breathProgress.style.strokeDashoffset = ARC;
+        if (!reduceMotion.matches) {
+          breathScale.style.transitionDuration = '0ms';
+          breathScale.style.transform = 'scale(' + PHASES[2].scale + ')';
+          void breathScale.getBoundingClientRect();
+        }
+        phaseName.textContent = PHASES[0].name;
+        roundLabel.textContent = '第 1 / ' + ROUNDS + ' 轮';
+
+        // 用真实时钟驱动，即使动画帧被浏览器节流也能按时结束
+        breath.start = performance.now();
+        breathStep();
+        breath.timer = setInterval(breathStep, 90);
+      }
+
+      function breathStep() {
+        var elapsed = performance.now() - breath.start;
+
+        if (elapsed >= TOTAL) {
+          finishBreath();
+          return;
+        }
+
+        var round = Math.min(ROUNDS, Math.floor(elapsed / CYCLE) + 1);
+        if (round !== breath.round) {
+          breath.round = round;
+          roundLabel.textContent = '第 ' + round + ' / ' + ROUNDS + ' 轮';
+        }
+
+        var inCycle = elapsed % CYCLE;
+        var index = 0;
+        if (inCycle >= PHASES[0].duration + PHASES[1].duration) index = 2;
+        else if (inCycle >= PHASES[0].duration) index = 1;
+
+        if (index !== breath.phase) {
+          breath.phase = index;
+          setPhase(index);
+        }
+
+        breathProgress.style.strokeDashoffset = ARC * (1 - elapsed / TOTAL);
+      }
+
+      function stopBreath() {
+        if (breath.timer) clearInterval(breath.timer);
+        breath.timer = 0;
+      }
+
+      function finishBreath() {
+        stopBreath();
+        breathProgress.style.strokeDashoffset = 0;
+        renderResult();
+        showScreen('result');
+      }
+
+      /* ---------- 结果 ---------- */
+      function renderResult() {
+        var mood = DATA[state.mood];
+        state.copy = pick(mood.copies);
+        state.action = pick(mood.actions);
+
+        document.getElementById('resultEmoji').textContent = mood.emoji;
+        document.getElementById('resultMood').textContent = mood.name;
+        document.getElementById('resultCopy').textContent = state.copy;
+        document.getElementById('resultAction').textContent = state.action;
+        resultBody.scrollTop = 0;
+      }
+
+      /* ---------- 保存卡片 ---------- */
+      function todayCN() {
+        var d = new Date();
+        return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
+      }
+
+      function stamp() {
+        var d = new Date();
+        var mm = String(d.getMonth() + 1).padStart(2, '0');
+        var dd = String(d.getDate()).padStart(2, '0');
+        return d.getFullYear() + mm + dd;
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      var NO_LINE_START = '，。、；：？！）】》」』·…';
+
+      function wrapText(ctx, text, maxWidth) {
+        var lines = [];
+        var line = '';
+        for (var i = 0; i < text.length; i++) {
+          var test = line + text[i];
+          if (ctx.measureText(test).width > maxWidth && line) {
+            if (NO_LINE_START.indexOf(text[i]) >= 0 && line.length > 1) {
+              // 避免标点落在行首：把上一行末字一起挪到下一行
+              lines.push(line.slice(0, -1));
+              line = line.slice(-1) + text[i];
+            } else {
+              lines.push(line);
+              line = text[i];
+            }
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function renderCard() {
+        var mood = DATA[state.mood];
+        var palette = mood.palette;
+        var W = 1080;
+        var H = 1440;
+        var canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        var ctx = canvas.getContext('2d');
+
+        var bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, palette.a);
+        bg.addColorStop(.56, palette.b);
+        bg.addColorStop(1, palette.c);
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        function glow(x, y, r, alpha) {
+          var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+          g.addColorStop(0, palette.accent);
+          g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = g;
+          ctx.fillRect(x - r, y - r, r * 2, r * 2);
+          ctx.restore();
+        }
+        glow(920, 180, 460, .3);
+        glow(120, 1290, 400, .2);
+
+        var fontStack = '"PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif';
+        var emojiFont = '"PingFang SC", "Microsoft YaHei", "Segoe UI", "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+
+        // 排版尺寸（按文案行数自适应卡片高度）
+        var cardX = 72;
+        var cardW = W - cardX * 2;
+        var textX = cardX + 64;
+        var textW = cardW - 128;
+        var copyFont = '400 37px ' + fontStack;
+        var actionFont = '500 36px ' + fontStack;
+
+        ctx.font = copyFont;
+        var copyLines = wrapText(ctx, state.copy, textW);
+        ctx.font = actionFont;
+        var actionLines = wrapText(ctx, state.action, textW);
+
+        var copyLH = 62, actionLH = 56;
+        var padTop = 76, badgeH = 118, gapCopy = 50, gapDivider = 54, gapLabel = 64, gapAction = 62, padBottom = 74;
+
+        var relBadgeCy = padTop + badgeH / 2;
+        var relCopyY = padTop + badgeH + gapCopy + 34;
+        var relDivider = relCopyY + (copyLines.length - 1) * copyLH + 40;
+        var relLabel = relDivider + gapLabel;
+        var relAction = relLabel + gapAction;
+        var relBottom = relAction + (actionLines.length - 1) * actionLH + 24 + padBottom;
+        var cardTop = Math.max(198, Math.round((1372 - relBottom) / 2));
+
+        // 玻璃卡
+        roundRect(ctx, cardX, cardTop, cardW, relBottom, 44);
+        ctx.fillStyle = 'rgba(255, 255, 255, .07)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, .16)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 情绪徽章
+        var badgeCx = textX + 74;
+        var badgeCy = cardTop + relBadgeCy;
+        ctx.beginPath();
+        ctx.arc(badgeCx, badgeCy, 74, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(8, 12, 22, .22)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, .18)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '100px ' + emojiFont;
+        ctx.fillText(mood.emoji, badgeCx, badgeCy + 6);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+
+        // 情绪名
+        var nameX = textX + 178;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '600 56px ' + fontStack;
+        ctx.fillText(mood.name, nameX, badgeCy + 2);
+
+        ctx.fillStyle = palette.accent;
+        ctx.font = '400 25px ' + fontStack;
+        ctx.fillText('今日情绪', nameX + 2, badgeCy + 46);
+
+        // 主文案
+        ctx.fillStyle = 'rgba(255, 255, 255, .95)';
+        ctx.font = copyFont;
+        var lineY = cardTop + relCopyY;
+        copyLines.forEach(function (line) {
+          ctx.fillText(line, textX, lineY);
+          lineY += copyLH;
+        });
+
+        // 分割线
+        var dividerY = cardTop + relDivider;
+        ctx.strokeStyle = 'rgba(255, 255, 255, .14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(textX, dividerY);
+        ctx.lineTo(textX + textW, dividerY);
+        ctx.stroke();
+
+        // 小行动
+        ctx.fillStyle = palette.accent;
+        ctx.font = '500 24px ' + fontStack;
+        ctx.fillText('今天可以做的一件小事', textX, cardTop + relLabel);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = actionFont;
+        var actionY = cardTop + relAction;
+        actionLines.forEach(function (line) {
+          ctx.fillText(line, textX, actionY);
+          actionY += actionLH;
+        });
+
+        // 顶部品牌与日期
+        ctx.fillStyle = 'rgba(255, 255, 255, .55)';
+        ctx.font = '500 24px ' + fontStack;
+        ctx.fillText('M O O D   S T A T I O N', 92, 118);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, .42)';
+        ctx.font = '400 24px ' + fontStack;
+        ctx.textAlign = 'right';
+        ctx.fillText(todayCN(), W - 92, 118);
+
+        // 页脚
+        ctx.fillText('今日情绪充电站', W - 92, 1338);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(255, 255, 255, .42)';
+        ctx.fillText('选一个情绪，跟着呼吸一会儿，领走今天的温柔提醒', 92, 1338);
+
+        return canvas;
+      }
+
+      function saveCard() {
+        try {
+          var canvas = renderCard();
+          canvas.toBlob(function (blob) {
+            if (!blob) {
+              showToast('保存失败，可以截图留存这张卡片');
+              return;
+            }
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement('a');
+            link.href = url;
+            link.download = 'mood-card-' + state.mood + '-' + stamp() + '.png';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+            showToast('卡片已生成，去相册或下载里看看');
+          }, 'image/png');
+        } catch (error) {
+          showToast('保存失败，可以截图留存这张卡片');
+        }
+      }
+
+      /* ---------- 分享 ---------- */
+      function fallbackCopy(text) {
+        try {
+          var input = document.createElement('textarea');
+          input.value = text;
+          input.setAttribute('readonly', '');
+          input.style.position = 'fixed';
+          input.style.opacity = '0';
+          document.body.appendChild(input);
+          input.select();
+          input.setSelectionRange(0, text.length);
+          var ok = document.execCommand('copy');
+          input.remove();
+          return ok;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function shareCard() {
+        var data = {
+          title: document.title,
+          text: '我在「今日情绪充电站」领到一句温柔提醒，你也来试试',
+          url: location.href
+        };
+        if (navigator.share) {
+          navigator.share(data).catch(function (error) {
+            if (error && error.name === 'AbortError') return;
+            copyLink();
+          });
+          return;
+        }
+        copyLink();
+      }
+
+      function copyLink() {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(location.href).then(function () {
+            showToast('链接已复制，粘贴给朋友');
+          }).catch(function () {
+            var ok = fallbackCopy(location.href);
+            showToast(ok ? '链接已复制，粘贴给朋友' : '请长按地址栏复制链接');
+          });
+        } else {
+          var ok = fallbackCopy(location.href);
+          showToast(ok ? '链接已复制，粘贴给朋友' : '请长按地址栏复制链接');
+        }
+      }
+
+      /* ---------- 事件 ---------- */
+      document.getElementById('moodGrid').addEventListener('click', function (event) {
+        var card = event.target.closest('.mood-card');
+        if (card) selectMood(card.getAttribute('data-mood'));
+      });
+
+      document.getElementById('backBtn').addEventListener('click', function () {
+        stopBreath();
+        showScreen('cover');
+      });
+
+      document.getElementById('skipBtn').addEventListener('click', function () {
+        finishBreath();
+      });
+
+      document.getElementById('saveBtn').addEventListener('click', saveCard);
+      document.getElementById('shareBtn').addEventListener('click', shareCard);
+
+      document.getElementById('switchBtn').addEventListener('click', function () {
+        stopBreath();
+        showScreen('cover');
+      });
+
+      showScreen('cover');
+    })();
+  </script>
+</body>
+</html>
