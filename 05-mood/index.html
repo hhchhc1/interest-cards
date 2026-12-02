@@ -8,9 +8,10 @@
   <style>
     :root {
       --paper: #f2f4fb;
-      --muted: #a6afc4;
+      --muted: rgba(255, 255, 255, .72);
       --line: rgba(255, 255, 255, .14);
-      --glass: rgba(255, 255, 255, .07);
+      --glass: rgba(255, 255, 255, .075);
+      --glass-line: rgba(255, 255, 255, .17);
       --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, system-ui, sans-serif;
     }
 
@@ -74,13 +75,64 @@
       --accent: #bcc9dd; --accent-2: #e2e9f4; --btn-ink: #131822;
     }
 
+    /* ============ 背景：漂移光球 + 星点 + 暗角 ============ */
     .blob {
       position: absolute; z-index: 0; border-radius: 50%;
-      background: var(--accent); opacity: .16;
-      filter: blur(72px); pointer-events: none;
+      background: var(--accent);
+      pointer-events: none;
+      will-change: transform;
+      filter: blur(96px);
+      mix-blend-mode: screen;
     }
-    .blob.one { width: 270px; height: 270px; top: -96px; right: -74px; }
-    .blob.two { width: 240px; height: 240px; bottom: -90px; left: -84px; opacity: .11; }
+    .blob.one {
+      width: 340px; height: 340px; top: -132px; right: -112px;
+      opacity: .34;
+      animation: driftA 26s ease-in-out infinite alternate;
+    }
+    .blob.two {
+      width: 300px; height: 300px; bottom: -124px; left: -112px;
+      opacity: .24;
+      filter: blur(100px) hue-rotate(-34deg);
+      animation: driftB 30s ease-in-out infinite alternate;
+    }
+    .blob.three {
+      width: 260px; height: 260px; top: 40%; right: -96px;
+      background: var(--accent-2);
+      opacity: .24;
+      filter: blur(92px);
+      animation: driftC 22s ease-in-out infinite alternate;
+    }
+    .stars {
+      position: absolute; inset: 0; z-index: 0;
+      pointer-events: none;
+      opacity: .6;
+      background-image:
+        radial-gradient(1.4px 1.4px at 24px 34px, rgba(255, 255, 255, .6), transparent),
+        radial-gradient(1px 1px at 118px 96px, rgba(255, 255, 255, .4), transparent),
+        radial-gradient(1.2px 1.2px at 74px 172px, rgba(255, 255, 255, .5), transparent),
+        radial-gradient(1px 1px at 196px 214px, rgba(255, 255, 255, .32), transparent);
+      background-size: 240px 240px, 214px 214px, 302px 302px, 258px 258px;
+    }
+    .app::after {
+      content: "";
+      position: absolute; inset: 0; z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(130% 78% at 50% -6%, rgba(255, 255, 255, .06), transparent 52%),
+        radial-gradient(120% 72% at 50% 106%, rgba(0, 0, 0, .36), transparent 62%);
+    }
+    @keyframes driftA {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(-38px, 46px, 0) scale(1.14); }
+    }
+    @keyframes driftB {
+      from { transform: translate3d(0, 0, 0) scale(1.06); }
+      to { transform: translate3d(44px, -34px, 0) scale(1); }
+    }
+    @keyframes driftC {
+      from { transform: translate3d(0, 0, 0) scale(.94); }
+      to { transform: translate3d(-52px, -40px, 0) scale(1.12); }
+    }
 
     /* ============ 屏幕 ============ */
     .screen {
@@ -108,12 +160,12 @@
       filter: drop-shadow(0 2px 7px rgba(0, 0, 0, .4));
     }
     .brand-text {
-      font-size: 11px; font-weight: 500;
-      letter-spacing: .2em;
-      color: rgba(255, 255, 255, .82);
+      font-size: 10.5px; font-weight: 600;
+      letter-spacing: .22em;
+      color: rgba(255, 255, 255, .6);
     }
     .topbar-label {
-      font-size: 11px; letter-spacing: .16em;
+      font-size: 11px; letter-spacing: .18em;
       color: var(--muted);
     }
     .icon-btn {
@@ -131,20 +183,24 @@
     /* ============ 封面 ============ */
     .cover-hero { flex-shrink: 0; margin-top: auto; padding: 10px 2px 20px; }
     .cover-kicker {
-      margin-bottom: 10px;
-      font-size: 10.5px; letter-spacing: .22em;
+      margin-bottom: 12px;
+      font-size: 10.5px; font-weight: 600; letter-spacing: .24em;
       color: var(--accent);
-      opacity: .9;
+      opacity: .92;
     }
     .cover-title {
-      font-size: 26px; font-weight: 700; line-height: 1.36;
-      letter-spacing: .01em;
+      font-size: 27px; font-weight: 800; line-height: 1.3;
+      letter-spacing: -.5px;
       color: #f6f7fd;
+      background: linear-gradient(176deg, #ffffff 4%, #eef2ff 56%, #c6d3fb 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
     .cover-sub {
-      margin-top: 10px;
-      max-width: 310px;
-      font-size: 12.5px; line-height: 1.8;
+      margin-top: 12px;
+      max-width: 306px;
+      font-size: 12.5px; line-height: 1.85;
       color: var(--muted);
     }
     .mood-grid {
@@ -154,38 +210,83 @@
       flex-shrink: 0;
     }
     .mood-card {
-      min-height: 104px;
-      display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
-      padding: 14px;
-      border: 1px solid var(--line);
-      border-radius: 20px;
+      position: relative;
+      min-height: 110px;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+      padding: 15px 14px 14px;
+      border: 1px solid var(--glass-line);
+      border-radius: 22px;
       background: var(--glass);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 16px 32px -22px rgba(0, 0, 0, .9);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
       text-align: left;
-      transition: transform .18s ease, border-color .2s, background .2s;
+      transition: transform .2s ease, border-color .24s, background .24s, box-shadow .28s;
+    }
+    .mood-card::before {
+      content: "";
+      position: absolute; top: 12px; right: 12px;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px 2px var(--accent);
+      opacity: 0; transform: scale(.4);
+      transition: opacity .24s, transform .24s;
     }
     .mood-card:active {
       transform: scale(.97);
       border-color: var(--accent);
       background: rgba(255, 255, 255, .12);
     }
-    .mood-card-emoji { font-size: 24px; line-height: 1.25; }
+    .mood-card-emoji {
+      font-size: 30px; line-height: 1.15;
+      filter: drop-shadow(0 5px 12px rgba(0, 0, 0, .38));
+      transition: transform .24s ease;
+    }
     .mood-card-name {
-      font-size: 15px; font-weight: 600; letter-spacing: .02em;
-      color: #f4f6fc;
+      font-size: 16.5px; font-weight: 800; letter-spacing: .01em;
+      color: #f6f8ff;
     }
     .mood-card-desc {
       margin-top: 1px;
       font-size: 11.5px; line-height: 1.5;
       color: var(--muted);
     }
+    /* 当前选中的情绪（由 .app 上的 data-mood 驱动，返回封面时可见） */
+    .app[data-mood="tired"] .mood-card[data-mood="tired"],
+    .app[data-mood="anxious"] .mood-card[data-mood="anxious"],
+    .app[data-mood="low"] .mood-card[data-mood="low"],
+    .app[data-mood="good"] .mood-card[data-mood="good"],
+    .app[data-mood="calm"] .mood-card[data-mood="calm"],
+    .app[data-mood="lost"] .mood-card[data-mood="lost"] {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, .13);
+      box-shadow:
+        inset 0 0 0 1px var(--accent),
+        0 16px 34px -18px var(--accent),
+        0 0 24px -8px var(--accent);
+    }
+    .app[data-mood="tired"] .mood-card[data-mood="tired"]::before,
+    .app[data-mood="anxious"] .mood-card[data-mood="anxious"]::before,
+    .app[data-mood="low"] .mood-card[data-mood="low"]::before,
+    .app[data-mood="good"] .mood-card[data-mood="good"]::before,
+    .app[data-mood="calm"] .mood-card[data-mood="calm"]::before,
+    .app[data-mood="lost"] .mood-card[data-mood="lost"]::before {
+      opacity: 1; transform: scale(1);
+    }
+    .app[data-mood="tired"] .mood-card[data-mood="tired"] .mood-card-emoji,
+    .app[data-mood="anxious"] .mood-card[data-mood="anxious"] .mood-card-emoji,
+    .app[data-mood="low"] .mood-card[data-mood="low"] .mood-card-emoji,
+    .app[data-mood="good"] .mood-card[data-mood="good"] .mood-card-emoji,
+    .app[data-mood="calm"] .mood-card[data-mood="calm"] .mood-card-emoji,
+    .app[data-mood="lost"] .mood-card[data-mood="lost"] .mood-card-emoji {
+      transform: scale(1.08);
+    }
     .cover-note {
       margin-top: auto;
       padding-top: 18px;
       text-align: center;
       font-size: 10.5px; letter-spacing: .06em;
-      color: rgba(166, 175, 196, .72);
+      color: rgba(255, 255, 255, .45);
     }
 
     /* ============ 呼吸 ============ */
@@ -193,29 +294,38 @@
       flex: 1 1 auto;
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
-      gap: 26px;
+      gap: 24px;
       padding: 10px 0;
     }
     .breath-stage {
       position: relative;
-      width: min(72vw, 268px);
+      width: min(74vw, 280px);
       aspect-ratio: 1 / 1;
     }
     .breath-svg { width: 100%; height: 100%; overflow: visible; }
     .bt-scale {
       transform-origin: 130px 130px;
       transform: scale(.8);
-      transition: transform 4s cubic-bezier(.4, 0, .3, 1);
+      transition: transform 4s ease-in-out;
     }
-    .bt-track { fill: none; stroke: rgba(255, 255, 255, .1); stroke-width: 1; }
+    .bt-track { fill: none; stroke: rgba(255, 255, 255, .09); stroke-width: 1; }
     .bt-progress {
       fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round;
-      opacity: .75;
+      opacity: .92;
+      filter: drop-shadow(0 0 6px var(--accent));
     }
+    .bt-aura { fill: url(#auraFill); }
     .bt-disc { fill: url(#discFill); }
+    .bt-core { fill: url(#coreFill); }
     .bt-ring { fill: none; stroke: rgba(255, 255, 255, .2); stroke-width: 1; }
-    #discFill .s1 { stop-color: var(--accent); stop-opacity: .34; }
-    #discFill .s2 { stop-color: var(--accent); stop-opacity: .03; }
+    .bt-ring-2 { stroke: rgba(255, 255, 255, .1); }
+    #discFill .s1 { stop-color: var(--accent); stop-opacity: .38; }
+    #discFill .s2 { stop-color: var(--accent); stop-opacity: .02; }
+    #auraFill .a1 { stop-color: var(--accent); stop-opacity: .26; }
+    #auraFill .a2 { stop-color: var(--accent); stop-opacity: .09; }
+    #auraFill .a3 { stop-color: var(--accent); stop-opacity: 0; }
+    #coreFill .c1 { stop-color: #ffffff; stop-opacity: .16; }
+    #coreFill .c2 { stop-color: #ffffff; stop-opacity: 0; }
     .breath-caption {
       position: absolute; inset: 0;
       display: flex; flex-direction: column;
@@ -224,17 +334,19 @@
       text-align: center;
     }
     .breath-phase {
-      font-size: 22px; font-weight: 600; letter-spacing: .14em;
-      color: #f6f8ff;
-      text-indent: .14em;
+      font-size: 24px; font-weight: 800; letter-spacing: .18em;
+      color: #f8faff;
+      text-indent: .18em;
+      text-shadow: 0 0 22px rgba(255, 255, 255, .28);
     }
     .breath-round {
-      font-size: 11px; letter-spacing: .12em;
-      color: var(--muted);
+      font-size: 11px; font-weight: 700; letter-spacing: .14em;
+      font-variant-numeric: tabular-nums;
+      color: rgba(255, 255, 255, .68);
     }
     .breath-hint {
-      font-size: 12px; letter-spacing: .1em;
-      color: var(--muted);
+      font-size: 12px; letter-spacing: .12em;
+      color: rgba(255, 255, 255, .68);
     }
     .text-btn {
       min-height: 44px;
@@ -262,34 +374,61 @@
     .result-tag {
       align-self: flex-start;
       flex-shrink: 0;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 7px 15px;
-      border: 1px solid var(--line);
+      padding: 7px 16px;
+      border: 1px solid var(--glass-line);
       border-radius: 999px;
-      background: rgba(255, 255, 255, .06);
+      background: rgba(255, 255, 255, .08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 12px 26px -20px rgba(0, 0, 0, .95);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
       font-size: 13px; letter-spacing: .08em;
     }
-    .result-tag-emoji { font-size: 17px; }
+    .result-tag-emoji {
+      font-size: 17px;
+      filter: drop-shadow(0 3px 9px rgba(0, 0, 0, .38));
+    }
     .result-copy {
+      position: relative;
       flex-shrink: 0;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
+      padding: 17px 2px 5px;
       font-size: 15px; line-height: 1.98;
       letter-spacing: .012em;
-      color: #e9edf9;
+      color: #e9eefb;
+    }
+    .result-copy::before {
+      content: "";
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .07) 58%, transparent);
+    }
+    .result-copy::after {
+      content: "";
+      position: absolute; z-index: -1;
+      top: -12px; bottom: -8px; left: -14px; right: -14px;
+      border-radius: 22px;
+      pointer-events: none;
+      background: radial-gradient(118% 108% at 4% 0%, rgba(255, 255, 255, .1), rgba(255, 255, 255, .03) 46%, transparent 74%);
     }
     .action-card {
+      position: relative;
       flex-shrink: 0;
       padding: 16px 18px 17px;
-      border: 1px solid var(--line);
-      border-radius: 20px;
+      border: 1px solid var(--glass-line);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px 20px 20px 8px;
       background: var(--glass);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .16),
+        0 16px 34px -22px rgba(0, 0, 0, .95),
+        -3px 0 20px -8px var(--accent);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
     }
     .action-label {
       display: flex; align-items: center; gap: 7px;
-      font-size: 10.5px; letter-spacing: .16em;
+      font-size: 10.5px; font-weight: 600; letter-spacing: .16em;
       color: var(--accent);
     }
     .action-label::before {
@@ -299,7 +438,7 @@
     .action-text {
       margin-top: 9px;
       font-size: 14.5px; line-height: 1.7;
-      color: #f1f4fc;
+      color: #f2f5fd;
     }
     .result-actions {
       flex-shrink: 0;
@@ -309,26 +448,37 @@
     .primary-btn {
       min-height: 52px; width: 100%;
       display: flex; align-items: center; justify-content: center; gap: 8px;
-      border-radius: 24px;
-      background: linear-gradient(118deg, var(--accent-2), var(--accent));
+      border-radius: 26px;
+      background: linear-gradient(118deg, var(--accent-2), var(--accent) 62%);
       color: var(--btn-ink);
-      font-size: 15px; font-weight: 600; letter-spacing: .08em;
-      box-shadow: 0 12px 26px rgba(0, 0, 0, .28), inset 0 1px rgba(255, 255, 255, .6);
-      transition: transform .18s, opacity .2s;
+      font-size: 15px; font-weight: 700; letter-spacing: .1em;
+      box-shadow:
+        0 12px 28px -10px var(--accent),
+        0 8px 22px rgba(0, 0, 0, .3),
+        inset 0 1px 0 rgba(255, 255, 255, .72);
+      transition: transform .18s, opacity .2s, box-shadow .24s;
     }
-    .primary-btn:active { transform: scale(.975); }
+    .primary-btn:active {
+      transform: scale(.975);
+      box-shadow:
+        0 6px 16px -8px var(--accent),
+        inset 0 1px 0 rgba(255, 255, 255, .6);
+    }
     .btn-row { display: flex; gap: 10px; }
     .ghost-btn {
       flex: 1 1 0; min-height: 48px;
       display: flex; align-items: center; justify-content: center; gap: 6px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--glass-line);
       border-radius: 20px;
-      background: rgba(255, 255, 255, .05);
+      background: rgba(255, 255, 255, .06);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
       font-size: 13px; letter-spacing: .05em;
       color: rgba(255, 255, 255, .92);
-      transition: background .2s, transform .18s;
+      transition: background .2s, transform .18s, border-color .2s;
     }
-    .ghost-btn:active { background: rgba(255, 255, 255, .11); transform: scale(.975); }
+    .ghost-btn:active { background: rgba(255, 255, 255, .12); transform: scale(.975); }
 
     /* ============ Toast ============ */
     .toast {
@@ -357,14 +507,25 @@
     }
 
     @media (hover: hover) {
-      .mood-card:hover { border-color: rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .1); }
-      .ghost-btn:hover { background: rgba(255, 255, 255, .09); }
+      .mood-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent);
+        background: rgba(255, 255, 255, .11);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 18px 36px -18px var(--accent);
+      }
+      .mood-card:hover .mood-card-emoji { transform: scale(1.06); }
+      .ghost-btn:hover {
+        background: rgba(255, 255, 255, .1);
+        border-color: rgba(255, 255, 255, .26);
+      }
+      .text-btn:hover { color: #fff; }
     }
     @media (max-height: 700px) {
       .cover-hero { padding-bottom: 16px; }
-      .cover-title { font-size: 23px; }
+      .cover-title { font-size: 24px; }
       .cover-sub { font-size: 12px; }
-      .mood-card { min-height: 96px; padding: 12px; }
+      .mood-card { min-height: 98px; padding: 12px; }
+      .mood-card-emoji { font-size: 26px; }
       .breath-hint { display: none; }
     }
 
@@ -374,7 +535,8 @@
         animation-iteration-count: 1 !important;
         transition-duration: .001ms !important;
       }
-      .bt-scale { transform: none !important; }
+      .blob { animation: none !important; transform: none !important; }
+      .bt-scale { transform: none !important; transition: none !important; }
     }
   </style>
 </head>
@@ -382,6 +544,8 @@
   <div class="app" id="app">
     <span class="blob one"></span>
     <span class="blob two"></span>
+    <span class="blob three"></span>
+    <span class="stars" aria-hidden="true"></span>
 
     <!-- ================= 封面屏 ================= -->
     <section class="screen cover" id="screen-cover">
@@ -453,12 +617,24 @@
                 <stop class="s1" offset="0%"></stop>
                 <stop class="s2" offset="100%"></stop>
               </radialGradient>
+              <radialGradient id="auraFill" cx="50%" cy="50%" r="50%">
+                <stop class="a1" offset="0%"></stop>
+                <stop class="a2" offset="58%"></stop>
+                <stop class="a3" offset="100%"></stop>
+              </radialGradient>
+              <radialGradient id="coreFill" cx="50%" cy="48%" r="50%">
+                <stop class="c1" offset="0%"></stop>
+                <stop class="c2" offset="100%"></stop>
+              </radialGradient>
             </defs>
             <circle class="bt-track" cx="130" cy="130" r="108"></circle>
             <circle class="bt-progress" id="breathProgress" cx="130" cy="130" r="108" transform="rotate(-90 130 130)"></circle>
             <g class="bt-scale" id="breathScale">
+              <circle class="bt-aura" cx="130" cy="130" r="104"></circle>
               <circle class="bt-disc" cx="130" cy="130" r="70"></circle>
+              <circle class="bt-core" cx="130" cy="130" r="42"></circle>
               <circle class="bt-ring" cx="130" cy="130" r="88"></circle>
+              <circle class="bt-ring bt-ring-2" cx="130" cy="130" r="96"></circle>
             </g>
           </svg>
           <div class="breath-caption" aria-live="polite">
