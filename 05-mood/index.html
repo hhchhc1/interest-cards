@@ -618,6 +618,9 @@
       breathProgress.style.strokeDasharray = ARC + ' ' + ARC;
       breathProgress.style.strokeDashoffset = ARC;
 
+      var mascotImg = new Image();
+      mascotImg.src = 'img/mascot.png';
+
       var state = { mood: 'tired', copy: '', action: '' };
       var breath = { timer: 0, start: 0, phase: -1, round: 0 };
       var toastTimer = 0;
@@ -904,9 +907,12 @@
         });
 
         // 顶部品牌与日期
+        if (mascotImg.complete && mascotImg.naturalWidth) {
+          ctx.drawImage(mascotImg, 86, 84, 50, 50);
+        }
         ctx.fillStyle = 'rgba(255, 255, 255, .55)';
         ctx.font = '500 24px ' + fontStack;
-        ctx.fillText('M O O D   S T A T I O N', 92, 118);
+        ctx.fillText('M O O D   S T A T I O N', 152, 118);
 
         ctx.fillStyle = 'rgba(255, 255, 255, .42)';
         ctx.font = '400 24px ' + fontStack;

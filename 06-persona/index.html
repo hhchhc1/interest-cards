@@ -582,6 +582,9 @@
       social: { name: '社交型', supplements: ['搭子体质', '关系锚点', '人群充电'] }
     };
 
+    const mascotImg = new Image();
+    mascotImg.src = 'img/mascot.png';
+
     const TAGS = [
       { id: 'chouxiang', label: '抽象', group: 'express', score: 88, keyword: '脑洞' },
       { id: 'zhenghuo', label: '整活', group: 'express', score: 92, keyword: '会玩' },
@@ -935,10 +938,14 @@
         roundRect(ctx, 36, 36, W - 72, H - 72, 44);
         ctx.stroke();
 
-        // 顶部品牌
-        ctx.fillStyle = p.accent;
-        roundRect(ctx, 96, 108, 42, 42, 12);
-        ctx.fill();
+        // 顶部品牌（使用统一的小人图标）
+        if (mascotImg.complete && mascotImg.naturalWidth) {
+          ctx.drawImage(mascotImg, 94, 106, 46, 46);
+        } else {
+          ctx.fillStyle = p.accent;
+          roundRect(ctx, 96, 108, 42, 42, 12);
+          ctx.fill();
+        }
         ctx.fillStyle = 'rgba(255,255,255,.9)';
         ctx.font = '600 30px ' + font;
         ctx.textAlign = 'left';
